@@ -1,0 +1,44 @@
+# Development environment values
+# Usage: helm install microservices-demo . -f values-dev.yaml
+
+# Override default values for development
+frontend:
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 25m
+      memory: 32Mi
+    requests:
+      cpu: 10m
+      memory: 16Mi
+
+userService:
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 50m
+      memory: 64Mi
+    requests:
+      cpu: 25m
+      memory: 32Mi
+
+taskService:
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 50m
+      memory: 64Mi
+    requests:
+      cpu: 25m
+      memory: 32Mi
+
+# Disable network policies for easier development
+networkPolicies:
+  enabled: false
+
+# Use NodePort for easier local access
+frontend:
+  service:
+    type: NodePort
+  ingress:
+    enabled: false 

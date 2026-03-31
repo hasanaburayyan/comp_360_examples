@@ -1,0 +1,9 @@
+---
+- name: Install htop on EC2 instance
+  hosts: all
+  become: true
+  tasks:
+    - name: Install htop
+      package:
+        name: htop
+        state: absent

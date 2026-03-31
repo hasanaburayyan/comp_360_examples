@@ -1,0 +1,170 @@
+# Default values for microservices-demo
+# This is a YAML-formatted file.
+
+# Global configuration
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: ""
+
+# Namespace configuration
+namespace:
+  create: false
+  name: "microservices-demo"
+
+# Frontend service configuration
+frontend:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: frontend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: LoadBalancer
+    port: 80
+    targetPort: 3000
+  
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/rewrite-target: /
+      nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type"
+    hosts:
+      - host: microservices.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+  
+  resources:
+    limits:
+      cpu: 50m
+      memory: 64Mi
+    requests:
+      cpu: 25m
+      memory: 32Mi
+  
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 3000
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 3000
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+# User service configuration
+userService:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: user-service
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 8081
+    targetPort: 8081
+  
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  
+  livenessProbe:
+    httpGet:
+      path: /users
+      port: 8081
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  
+  readinessProbe:
+    httpGet:
+      path: /users
+      port: 8081
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+# Task service configuration
+taskService:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: task-service
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 8082
+    targetPort: 8082
+  
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  
+  livenessProbe:
+    httpGet:
+      path: /tasks
+      port: 8082
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  
+  readinessProbe:
+    httpGet:
+      path: /tasks
+      port: 8082
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+# Network policies configuration
+networkPolicies:
+  enabled: true
+  allowExternalAccess: true
+
+# ConfigMap configuration
+configMap:
+  userServiceUrl: "http://user-service:8081/users"
+  taskServiceUrl: "http://task-service:8082/tasks"
+
+# Security context
+securityContext:
+  runAsNonRoot: false
+  runAsUser: 1000
+  fsGroup: 1000
+
+# Pod security context
+podSecurityContext:
+  runAsNonRoot: false
+  runAsUser: 1000
+  fsGroup: 1000
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity: {} 

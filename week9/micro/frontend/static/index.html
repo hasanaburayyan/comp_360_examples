@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Microservices Demo</title>
+</head>
+<body>
+  <h1>Microservices Frontend</h1>
+  <button onclick="fetchData('http://localhost:8081/users')">Get Users</button>
+  <button onclick="fetchData('http://localhost:8082/tasks')">Get Tasks</button>
+  <pre id="output"></pre>
+
+  <script>
+    async function fetchData(url) {
+      const res = await fetch(url);
+      const data = await res.json();
+      document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+{{- if .Values.networkPolicies.enabled }}
+# Frontend Network Policy
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "microservices-demo.fullname" . }}-frontend-network-policy
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "microservices-demo.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "microservices-demo.selectorLabels" . | nindent 6 }}
+      app: frontend
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: {{ .Values.namespace.name }}
+    ports:
+    - protocol: TCP
+      port: {{ .Values.frontend.service.targetPort }}
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          {{- include "microservices-demo.selectorLabels" . | nindent 10 }}
+          app: user-service
+    ports:
+    - protocol: TCP
+      port: {{ .Values.userService.service.targetPort }}
+  - to:
+    - podSelector:
+        matchLabels:
+          {{- include "microservices-demo.selectorLabels" . | nindent 10 }}
+          app: task-service
+    ports:
+    - protocol: TCP
+      port: {{ .Values.taskService.service.targetPort }}
+
+---
+# User Service Network Policy
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "microservices-demo.fullname" . }}-user-service-network-policy
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "microservices-demo.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "microservices-demo.selectorLabels" . | nindent 6 }}
+      app: user-service
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          {{- include "microservices-demo.selectorLabels" . | nindent 10 }}
+          app: frontend
+    ports:
+    - protocol: TCP
+      port: {{ .Values.userService.service.targetPort }}
+
+---
+# Task Service Network Policy
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "microservices-demo.fullname" . }}-task-service-network-policy
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "microservices-demo.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "microservices-demo.selectorLabels" . | nindent 6 }}
+      app: task-service
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          {{- include "microservices-demo.selectorLabels" . | nindent 10 }}
+          app: frontend
+    ports:
+    - protocol: TCP
+      port: {{ .Values.taskService.service.targetPort }}
+{{- end }} 

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Monolith Demo</title>
+</head>
+<body>
+  <h1>Welcome to the Monolith!</h1>
+  <button onclick="fetchData('/users')">Get Users</button>
+  <button onclick="fetchData('/tasks')">Get Tasks</button>
+  <pre id="output"></pre>
+
+  <script>
+    async function fetchData(endpoint) {
+      const res = await fetch(endpoint);
+      const data = await res.json();
+      document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>

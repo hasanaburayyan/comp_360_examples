@@ -1,0 +1,20 @@
+{{- if .Values.userService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "microservices-demo.fullname" . }}-user-service
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "microservices-demo.labels" . | nindent 4 }}
+    app: user-service
+spec:
+  type: {{ .Values.userService.service.type }}
+  ports:
+    - port: {{ .Values.userService.service.port }}
+      targetPort: {{ .Values.userService.service.targetPort }}
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "microservices-demo.selectorLabels" . | nindent 4 }}
+    app: user-service
+{{- end }} 
